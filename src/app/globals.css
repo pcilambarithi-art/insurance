@@ -17,6 +17,7 @@
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 112px;
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {

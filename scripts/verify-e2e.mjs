@@ -53,6 +53,24 @@ async function main() {
   }
   console.log("[e2e] All 8 public HTML routes returned HTTP 200.");
 
+  // PWA manifest, icons & service worker verification
+  const manifestRes = await req("/manifest.webmanifest");
+  assert.equal(manifestRes.status, 200, "Expected 200 on /manifest.webmanifest");
+  assert.equal(manifestRes.json.name, "GALAXY INSURANCE");
+  assert.equal(manifestRes.json.display, "standalone");
+
+  for (const pwaAsset of [
+    "/sw.js",
+    "/offline.html",
+    "/icons/icon-192.png",
+    "/icons/icon-512.png",
+    "/icons/apple-touch-icon.png",
+  ]) {
+    const r = await req(pwaAsset);
+    assert.equal(r.status, 200, `Expected 200 on ${pwaAsset}`);
+  }
+  console.log("[e2e] PWA manifest, service worker, offline fallback, and PNG icons verified.");
+
   // Protected pages redirect when unauthenticated
   for (const p of ["/profile", "/admin"]) {
     const r = await req(p);
