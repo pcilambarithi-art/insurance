@@ -11,7 +11,13 @@ async function main() {
   const connectionString =
     process.env.DATABASE_URL ||
     "postgresql://postgres:postgres@127.0.0.1:5433/postgres";
-  const pool = new Pool({ connectionString });
+  const useSsl =
+    process.env.DATABASE_SSL === "true" ||
+    connectionString.includes(".proxy.rlwy.net");
+  const pool = new Pool({
+    connectionString,
+    ssl: useSsl ? { rejectUnauthorized: false } : undefined,
+  });
 
   const migrationsDir = path.resolve(process.cwd(), "db", "migrations");
   const files = fs

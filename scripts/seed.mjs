@@ -623,51 +623,73 @@ async function main() {
   const connectionString =
     process.env.DATABASE_URL ||
     "postgresql://postgres:postgres@127.0.0.1:5433/postgres";
-  const pool = new Pool({ connectionString });
+  const useSsl =
+    process.env.DATABASE_SSL === "true" ||
+    connectionString.includes(".proxy.rlwy.net");
+  const pool = new Pool({
+    connectionString,
+    ssl: useSsl ? { rejectUnauthorized: false } : undefined,
+  });
   const client = await pool.connect();
 
   try {
     await client.query("BEGIN");
 
-    // 1. Seed Admin User & Demo Customer Account
-    const adminPassHash = await bcrypt.hash("GalaxyAdmin@2026", 12);
-    const adminUserRes = await client.query(
-      `INSERT INTO users (email, password_hash, role, is_active)
-       VALUES ($1, $2, 'admin', TRUE)
-       ON CONFLICT (email) DO UPDATE SET
-         password_hash = EXCLUDED.password_hash,
-         role = 'admin',
-         is_active = TRUE
-       RETURNING id`,
-      ["admin@galaxyinsurance.in", adminPassHash]
-    );
-    const adminUserId = adminUserRes.rows[0].id;
+    // 1. Seed Admin User & Optional Demo Customer Account
+    const adminEmail =
+      process.env.SEED_ADMIN_EMAIL || "admin@galaxyinsurance.in";
+    const adminPlain =
+      process.env.SEED_ADMIN_PASSWORD ||
+      (process.env.NODE_ENV !== "production" ? "GalaxyAdmin@2026" : "");
 
-    await client.query(
-      `INSERT INTO admin_users (user_id, admin_code, full_name, department, designation)
-       VALUES ($1, 'GALAXY-ADMIN-01', 'Galaxy Operations Administrator', 'Administration', 'Senior Operations Admin')
-       ON CONFLICT (user_id) DO UPDATE SET full_name = EXCLUDED.full_name`,
-      [adminUserId]
-    );
+    if (adminPlain) {
+      const adminPassHash = await bcrypt.hash(adminPlain, 12);
+      const adminUserRes = await client.query(
+        `INSERT INTO users (email, password_hash, role, is_active)
+         VALUES ($1, $2, 'admin', TRUE)
+         ON CONFLICT (email) DO UPDATE SET
+           role = 'admin',
+           is_active = TRUE
+         RETURNING id`,
+        [adminEmail.toLowerCase(), adminPassHash]
+      );
+      const adminUserId = adminUserRes.rows[0].id;
 
-    const custPassHash = await bcrypt.hash("GalaxyUser@2026", 12);
-    const custUserRes = await client.query(
-      `INSERT INTO users (email, password_hash, role, is_active)
-       VALUES ($1, $2, 'customer', TRUE)
-       ON CONFLICT (email) DO UPDATE SET
-         password_hash = EXCLUDED.password_hash,
-         is_active = TRUE
-       RETURNING id`,
-      ["customer@galaxyinsurance.in", custPassHash]
-    );
-    const custUserId = custUserRes.rows[0].id;
+      await client.query(
+        `INSERT INTO admin_users (user_id, admin_code, full_name, department, designation)
+         VALUES ($1, 'GALAXY-ADMIN-01', 'Galaxy Operations Administrator', 'Administration', 'Senior Operations Admin')
+         ON CONFLICT (user_id) DO UPDATE SET full_name = EXCLUDED.full_name`,
+        [adminUserId]
+      );
+    } else {
+      console.warn(
+        "[seed] SEED_ADMIN_PASSWORD not set in production; skipping admin user creation."
+      );
+    }
 
-    await client.query(
-      `INSERT INTO customer_profiles (user_id, full_name, phone, city, district, state, pincode, preferred_contact_mode)
-       VALUES ($1, 'Arun Kumar', '+91 98400 12345', 'Kumbakonam', 'Thanjavur', 'Tamil Nadu', '612001', 'phone')
-       ON CONFLICT (user_id) DO UPDATE SET full_name = EXCLUDED.full_name`,
-      [custUserId]
-    );
+    const custPlain =
+      process.env.SEED_CUSTOMER_PASSWORD ||
+      (process.env.NODE_ENV !== "production" ? "GalaxyUser@2026" : "");
+
+    if (custPlain) {
+      const custPassHash = await bcrypt.hash(custPlain, 12);
+      const custUserRes = await client.query(
+        `INSERT INTO users (email, password_hash, role, is_active)
+         VALUES ($1, $2, 'customer', TRUE)
+         ON CONFLICT (email) DO NOTHING
+         RETURNING id`,
+        ["customer@galaxyinsurance.in", custPassHash]
+      );
+      if (custUserRes.rows[0]) {
+        const custUserId = custUserRes.rows[0].id;
+        await client.query(
+          `INSERT INTO customer_profiles (user_id, full_name, phone, city, district, state, pincode, preferred_contact_mode)
+           VALUES ($1, 'Arun Kumar', '+91 98400 12345', 'Kumbakonam', 'Thanjavur', 'Tamil Nadu', '612001', 'phone')
+           ON CONFLICT (user_id) DO NOTHING`,
+          [custUserId]
+        );
+      }
+    }
 
     // 2. Seed Insurance Providers & Services
     for (const p of PROVIDERS) {

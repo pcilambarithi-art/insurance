@@ -1,0 +1,11 @@
+{
+  "$schema": "https://railway.com/railway.schema.json",
+  "build": {
+    "buildCommand": "npm run build"
+  },
+  "deploy": {
+    "startCommand": "node scripts/cloud-start.mjs",
+    "healthcheckPath": "/api/health",
+    "healthcheckTimeout": 180
+  }
+}

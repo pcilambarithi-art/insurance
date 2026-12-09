@@ -36,8 +36,25 @@ function isTcpPortOpen(host: string, port: number): Promise<boolean> {
   });
 }
 
+function getPoolSslConfig(connectionString: string) {
+  if (
+    process.env.DATABASE_SSL === "true" ||
+    connectionString.includes(".proxy.rlwy.net")
+  ) {
+    return { rejectUnauthorized: false };
+  }
+  return undefined;
+}
+
 async function ensureLocalDatabaseRunning(): Promise<void> {
   if (global.__galaxyDbVerified) return;
+  if (
+    process.env.SKIP_DB_AUTOSTART === "true" ||
+    Boolean(process.env.RAILWAY_ENVIRONMENT_NAME)
+  ) {
+    global.__galaxyDbVerified = true;
+    return;
+  }
 
   if (!global.__galaxyDbBootPromise) {
     global.__galaxyDbBootPromise = (async () => {
@@ -92,8 +109,10 @@ async function ensureLocalDatabaseRunning(): Promise<void> {
 
 export function getPool(): Pool {
   if (!global.__galaxyPgPool) {
+    const connectionString = getDatabaseUrl();
     global.__galaxyPgPool = new Pool({
-      connectionString: getDatabaseUrl(),
+      connectionString,
+      ssl: getPoolSslConfig(connectionString),
       max: 20,
       idleTimeoutMillis: 30000,
       connectionTimeoutMillis: 5000,

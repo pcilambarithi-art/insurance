@@ -44,7 +44,7 @@ node scripts/verify-e2e.mjs
 - **Stop Background Server**: Double-click `Stop-Galaxy-Insurance.vbs` if you ever want to stop the background processes manually.
 - **Mobile Access on Same Wi-Fi**: Because the service binds `0.0.0.0:3000`, mobile phones on the same Wi-Fi network can open `http://<PC-LAN-IP>:3000` directly in Chrome/Safari with full login/session support.
 
-## Seeded Initial Accounts
+## Initial Account & Seeding Configuration
 
-- **Customer Account**: `customer@galaxyinsurance.in` / `GalaxyUser@2026`
-- **Admin Account**: `admin@galaxyinsurance.in` / `GalaxyAdmin@2026`
+- Customers can register directly on `/register`.
+- When running `npm run db:seed` against a fresh database in production, provide `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` via environment variables (do not store credentials in source control).
