@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+:root {
+  --navy-deep: #0b1b36;
+  --navy-royal: #13294b;
+  --navy-slate: #1e3a5f;
+  --gold-accent: #c69738;
+  --gold-bright: #d4af37;
+  --gold-soft: #fdf8ec;
+  --bg-page: #f6f8fb;
+  --text-ink: #0f172a;
+  --text-muted: #475569;
+  --border-subtle: #e2e8f0;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 112px;
+  }
+
+  body {
+    background-color: var(--bg-page);
+    color: var(--text-ink);
+    font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display), Georgia, serif;
+}
+
+.font-mono-code {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+@keyframes fadeUpIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUpIn 0.22s ease-out;
+}
+
+/* Subtle architectural grid background for hero sections */
+.bg-navy-architecture {
+  background-color: #0b1b36;
+  background-image:
+    radial-gradient(circle at 18% 20%, rgba(198, 151, 56, 0.16) 0%, transparent 45%),
+    radial-gradient(circle at 85% 75%, rgba(30, 58, 95, 0.75) 0%, transparent 55%),
+    linear-gradient(135deg, #09152b 0%, #102445 55%, #0c1d3a 100%);
+}
+
+/* Print optimization for LIC Premium Quotation */
+@media print {
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .print-container {
+    box-shadow: none !important;
+    border: 1px solid #cbd5e1 !important;
+  }
+}

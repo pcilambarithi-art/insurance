@@ -1,0 +1,46 @@
+{
+  "name": "galaxy-insurance",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GALAXY INSURANCE - Complete Insurance Services, LIC Premium Calculator, PAN India Network Hospital Finder, Customer Portal & Admin Platform",
+  "scripts": {
+    "dev": "next dev",
+    "dev:all": "node scripts/dev.mjs",
+    "build": "next build",
+    "start": "next start",
+    "start:all": "node scripts/start.mjs",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "db:server": "node scripts/db-server.mjs",
+    "db:migrate": "node scripts/migrate.mjs",
+    "db:import": "node scripts/import-hospitals.mjs",
+    "db:seed": "node scripts/seed.mjs",
+    "db:backup": "node scripts/backup-db.mjs",
+    "db:setup": "node scripts/setup-db.mjs"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@electric-sql/pglite-socket": "^0.3.3",
+    "@tailwindcss/postcss": "^4.3.5",
+    "bcryptjs": "^3.0.3",
+    "jose": "^6.3.1",
+    "jspdf": "^4.2.1",
+    "lucide-react": "^1.89.0",
+    "next": "^16.5.1",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
+    "xlsx": "^0.18.5",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.15.6",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.8.3"
+  }
+}
