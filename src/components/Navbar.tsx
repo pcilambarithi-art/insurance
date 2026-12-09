@@ -65,7 +65,10 @@ export function Navbar({ initialUser }: { initialUser: NavbarUser | null }) {
           <div className="flex items-center gap-4 truncate">
             <span className="inline-flex items-center gap-1.5 text-[#D4AF37] font-semibold shrink-0">
               <ShieldCheck className="w-3.5 h-3.5" />
-              All-India Policy &amp; Hospital Assistance
+              <span className="sm:hidden">All-India Support</span>
+              <span className="hidden sm:inline">
+                All-India Policy &amp; Hospital Assistance
+              </span>
             </span>
             <span className="hidden md:inline text-slate-400">|</span>
             <span className="hidden md:inline text-slate-300 truncate">
